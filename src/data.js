@@ -14,8 +14,6 @@ export const profile = {
   resume: '/Paramjeet_Singh_Resume.pdf',
 }
 
-export const roles = ['React.js', 'Next.js', 'TypeScript', 'Node.js', 'enterprise']
-
 export const stack = [
   'React.js',
   'Next.js',

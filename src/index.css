@@ -1,216 +1,95 @@
 @import "tailwindcss";
+/* All raw values (colour, type, space, radius, motion) live in the design system folder. */
+@import "../design-system/paramjeet-dev/tokens.css";
 
-/* ---------- Theme tokens (light by default, dark via OS or toggle) ---------- */
-:root {
-  /* Signal / Slate: cool slate neutrals, blue primary, violet secondary, cyan accent */
-  --bg: #f3f5f8;
-  --surface: #fafbfc;
-  --ink: #151a22;
-  --muted: #4f5b6b;
-  --rule: #d3d9e2;
-  --accent: #0a5cc2; /* primary: links, primary buttons */
-  --accent2: #0a7183; /* accent: highlights, the second stop of the brand gradient */
-  --secondary: #5748b8; /* secondary: tags, secondary actions */
-  --accent-ink: #f4f7fc; /* text on accent fills */
-  --ok: #1c7339;
-
-  /* "Stage" = the hero and contact bands. */
-  --night: #fafbfc;
-  --cream: #151a22;
-  --haze: #4f5b6b;
-  --line: #d3d9e2;
-  --ember: #0a5cc2;
-  --amber: #0a7183;
-  --stage-border: #d3d9e2;
-  --stage-card: rgb(250 251 252 / 0.78);
-  --stage-shadow: rgb(21 26 34 / 0.14);
-  --stage-glow: 0.42;
-  --danger: #b3261e; /* errors (Signal / Slate) */
-  --danger-bg: #f9e0dd;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0f131a;
-    --surface: #171c25;
-    --ink: #e3e8f0;
-    --muted: #9aa5b5;
-    --rule: #2b3340;
-    --accent: #7db2ff;
-    --accent2: #4fd1e0;
-    --secondary: #b0a4ff;
-    --accent-ink: #0a1730;
-    --ok: #5fd38a;
-    --night: #0f131a;
-    --cream: #e3e8f0;
-    --haze: #9aa5b5;
-    --line: #2b3340;
-    --ember: #7db2ff;
-    --amber: #4fd1e0;
-    --stage-border: #2b3340;
-    --stage-card: rgb(23 28 37 / 0.72);
-    --stage-shadow: rgb(8 11 16 / 0.6);
-    --stage-glow: 1;
-    --danger: #ff8f85;
-    --danger-bg: #33191a;
-    color-scheme: dark;
-  }
-}
-
-:root[data-theme="dark"] {
-  --bg: #0f131a;
-  --surface: #171c25;
-  --ink: #e3e8f0;
-  --muted: #9aa5b5;
-  --rule: #2b3340;
-  --accent: #7db2ff;
-  --accent2: #4fd1e0;
-  --secondary: #b0a4ff;
-  --accent-ink: #0a1730;
-  --ok: #5fd38a;
-  --night: #0f131a;
-  --cream: #e3e8f0;
-  --haze: #9aa5b5;
-  --line: #2b3340;
-  --ember: #7db2ff;
-  --amber: #4fd1e0;
-  --stage-border: #2b3340;
-  --stage-card: rgb(23 28 37 / 0.72);
-  --stage-shadow: rgb(8 11 16 / 0.6);
-  --stage-glow: 1;
-  --danger: #ff8f85;
-  --danger-bg: #33191a;
-  color-scheme: dark;
-}
-
-/* Theme-aware colours: bg-bg, text-ink, border-rule, text-accent ... */
+/* Theme-aware utilities: bg-bg, text-ink, border-rule, text-accent ... */
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-rule: var(--rule);
+  --color-control: var(--control);
   --color-accent: var(--accent);
-  --color-accent2: var(--accent2);
-  --color-secondary: var(--secondary);
   --color-accent-ink: var(--accent-ink);
   --color-ok: var(--ok);
   --color-danger: var(--danger);
   --color-danger-bg: var(--danger-bg);
 
-  /* Hero + contact colours, also theme-aware */
-  --color-night: var(--night);
-  --color-cream: var(--cream);
-  --color-haze: var(--haze);
-  --color-line: var(--line);
-  --color-ember: var(--ember);
-  --color-amber: var(--amber);
-  --color-stage-border: var(--stage-border);
-  --color-stage-card: var(--stage-card);
+  --font-serif: var(--type-serif);
+  --font-sans: var(--type-sans);
+  --font-mono: var(--type-mono);
+
+  --text-xs: var(--fs-xs);
+  --text-sm: var(--fs-sm);
+  --text-base: var(--fs-base);
+  --text-lg: var(--fs-lg);
+  --text-xl: var(--fs-xl);
+  --text-2xl: var(--fs-2xl);
+  --text-3xl: var(--fs-3xl);
+  --text-4xl: var(--fs-4xl);
+  --text-display: var(--fs-display);
+  /* ease-out and rounded-sm need no mapping: Tailwind's utilities already read
+     --ease-out and --radius-sm, and tokens.css (unlayered) overrides its defaults. */
 }
 
-@theme {
-  --font-display: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
-  --font-body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
-
-  --color-live: var(--ok);
-
-  /* Fluid type scale: each size grows linearly from a 360px to a 1536px wide
-     screen, then stops. Uses rem so browser zoom / font settings still apply. */
-  --text-2xs: clamp(0.625rem, calc(0.625rem + 1.5 * (100vw - 22.5rem) / 1176), 0.7188rem); /* 10→11.5px  tiny mono tags on hero cards */
-  --text-xs: clamp(0.6875rem, calc(0.6875rem + 1.5 * (100vw - 22.5rem) / 1176), 0.7813rem); /* 11→12.5px  tags, pills, counters */
-  --text-label: clamp(0.7188rem, calc(0.7188rem + 2 * (100vw - 22.5rem) / 1176), 0.8438rem); /* 11.5→13.5px  mono section labels, dates */
-  --text-sm: clamp(0.8125rem, calc(0.8125rem + 1.5 * (100vw - 22.5rem) / 1176), 0.9063rem); /* 13→14.5px  captions, nav links, small buttons */
-  --text-md: clamp(0.875rem, calc(0.875rem + 2 * (100vw - 22.5rem) / 1176), 1rem); /* 14→16px  buttons, demo text, contact links (mobile) */
-  --text-base: clamp(0.9375rem, calc(0.9375rem + 3 * (100vw - 22.5rem) / 1176), 1.125rem); /* 15→18px  body copy */
-  --text-lg: clamp(1rem, calc(1rem + 3.5 * (100vw - 22.5rem) / 1176), 1.2188rem); /* 16→19.5px  lede, job role, contact links */
-  --text-role: clamp(1.1875rem, calc(1.1875rem + 11 * (100vw - 22.5rem) / 1176), 1.875rem); /* 19→30px  "I build ..." line */
-  --text-marquee: clamp(1.0625rem, calc(1.0625rem + 7 * (100vw - 22.5rem) / 1176), 1.5rem); /* 17→24px  scrolling tech names */
-  --text-title-sm: clamp(1.375rem, calc(1.375rem + 10 * (100vw - 22.5rem) / 1176), 2rem); /* 22→32px  skill detail, education */
-  --text-title: clamp(1.5rem, calc(1.5rem + 16 * (100vw - 22.5rem) / 1176), 2.5rem); /* 24→40px  job and project names */
-  --text-card-value: clamp(2.125rem, calc(2.125rem + 12 * (100vw - 22.5rem) / 1176), 2.875rem); /* 34→46px  big number on hero card */
-  --text-metric: clamp(2.5rem, calc(2.5rem + 20 * (100vw - 22.5rem) / 1176), 3.75rem); /* 40→60px  project metric */
-  --text-stat: clamp(2.25rem, calc(2.25rem + 32 * (100vw - 22.5rem) / 1176), 4.25rem); /* 36→68px  impact numbers */
-  --text-h2: clamp(2.125rem, calc(2.125rem + 38 * (100vw - 22.5rem) / 1176), 4.5rem); /* 34→72px  section titles */
-  --text-contact: clamp(1.875rem, calc(1.875rem + 62 * (100vw - 22.5rem) / 1176), 5.75rem); /* 30→92px  contact headline */
-  --text-index: clamp(4.5rem, calc(4.5rem + 32 * (100vw - 22.5rem) / 1176), 6.5rem); /* 72→104px  outlined project number */
-  --text-h1: clamp(3.125rem, calc(3.125rem + 86 * (100vw - 22.5rem) / 1176), 8.5rem); /* 50→136px  hero name */
-
-  --ease-snap: cubic-bezier(0.2, 0.8, 0.2, 1);
-
-  /* Looping, decorative animations: pure CSS, no JS needed */
-  --animate-drift: drift 16s ease-in-out infinite alternate;
-  --animate-bob: bob 6s ease-in-out infinite alternate;
-  --animate-marquee: marquee 38s linear infinite;
-  --animate-live: live 2s infinite;
-  --animate-ring: ring 2s infinite;
-  --animate-caret: caret 1s steps(1) infinite;
-  --animate-glow: glow 1.6s ease-in-out infinite;
-
-  @keyframes drift {
-    to { transform: translate(60px, 40px) scale(1.15); }
-  }
-  @keyframes bob {
-    from { transform: translateY(-8px); }
-    to { transform: translateY(10px); }
-  }
-  @keyframes marquee {
-    to { transform: translateX(-50%); }
-  }
-  @keyframes live {
-    0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ok) 60%, transparent); }
-    80%, 100% { box-shadow: 0 0 0 10px transparent; }
-  }
-  @keyframes ring {
-    0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent); }
-    100% { box-shadow: 0 0 0 16px transparent; }
-  }
-  @keyframes caret {
-    50% { border-color: transparent; }
-  }
-  @keyframes glow {
-    50% { background: color-mix(in srgb, var(--accent) 16%, transparent); }
-  }
-}
-
-/* ---------- Small custom utilities ---------- */
+/* ---------- Layout utilities ---------- */
 @utility wrap {
-  max-width: 1120px;
+  max-width: 1200px;
   margin-inline: auto;
-  padding-inline: 16px;
-  @media (width >= 40rem) {
-    padding-inline: 24px;
+  padding-inline: var(--space-gutter);
+}
+
+/* The page's one grid: a narrow label column, then the content. */
+@utility rail-grid {
+  display: grid;
+  gap: 1.5rem;
+  @media (width >= 64rem) {
+    grid-template-columns: var(--rail) minmax(0, 1fr);
+    column-gap: 3rem;
   }
-  @media (width >= 96rem) {
-    max-width: 1280px;
-  }
 }
 
-@utility bg-grad {
-  background-image: linear-gradient(100deg, var(--accent), var(--accent2));
+@utility section-y {
+  padding-block: var(--space-section);
 }
 
-@utility bg-grad-hero {
-  background-image: linear-gradient(100deg, var(--accent), var(--accent2));
-}
-
-@utility text-grad {
-  background-image: linear-gradient(100deg, var(--accent), var(--accent2));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-@utility text-grad-hero {
-  background-image: linear-gradient(100deg, var(--accent), var(--accent2));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
+/* A proofreader's marker under a key number. */
 @utility highlight {
-  background: linear-gradient(transparent 60%, color-mix(in srgb, var(--accent) 28%, transparent) 0);
+  background: linear-gradient(transparent 62%, color-mix(in srgb, var(--accent) 22%, transparent) 0);
+}
+
+/* The contact band flips the page: the same utilities read the inverse colours inside it. */
+@utility inverse {
+  --bg: var(--inverse-bg);
+  --surface: var(--inverse-bg);
+  --ink: var(--inverse-ink);
+  --muted: var(--inverse-muted);
+  --rule: var(--inverse-rule);
+  --control: var(--inverse-muted);
+  --accent: var(--inverse-accent);
+  --accent-ink: var(--inverse-bg);
+  background-color: var(--inverse-bg);
+  color: var(--inverse-ink);
+}
+
+/* Theme toggle shows a moon in light mode and a sun in dark mode, with no JS state. */
+.only-dark {
+  display: none;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .only-dark {
+    display: block;
+  }
+  :root:not([data-theme="light"]) .only-light {
+    display: none;
+  }
+}
+:root[data-theme="dark"] .only-dark {
+  display: block;
+}
+:root[data-theme="dark"] .only-light {
+  display: none;
 }
 
 /* ---------- Base ---------- */
@@ -224,21 +103,31 @@
     overflow: hidden;
   }
   body {
-    @apply bg-bg font-body text-ink antialiased;
-    font-size: var(--text-base);
+    @apply bg-bg font-sans text-ink antialiased;
+    font-size: var(--fs-base);
     line-height: 1.6;
     overflow-x: hidden;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--type-serif);
+    font-weight: 400;
+    text-wrap: balance;
+    /* Newsreader has optical sizes: big headings get the finer display cut. */
+    font-optical-sizing: auto;
   }
   a {
     color: inherit;
   }
   :focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--ink);
     outline-offset: 3px;
-    border-radius: 2px;
+    border-radius: var(--radius-sm);
   }
   select {
-    @apply w-full rounded-lg border border-rule bg-surface p-2.5 text-[15px] font-medium text-ink transition-colors hover:border-accent;
+    @apply min-h-11 w-full cursor-pointer border border-control bg-surface px-3 py-2 text-base text-ink transition-colors duration-(--dur-fast) hover:border-ink;
+    border-radius: var(--radius-sm);
   }
 }
 

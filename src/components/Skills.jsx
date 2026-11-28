@@ -1,13 +1,14 @@
 import { useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import Reveal, { easeOut } from './ui/Reveal.jsx'
 import SectionHead from './ui/SectionHead.jsx'
+import { change, exit, spring } from '../motion.js'
 import { skills } from '../data.js'
 
-const chipList = { show: { transition: { staggerChildren: 0.045 } } }
+/* Chips settle in quickly when you switch category: feedback for the click, nothing more. */
+const chipList = { show: { transition: { staggerChildren: 0.025 } } }
 const chip = {
-  hidden: { opacity: 0, y: 14, scale: 0.9 },
-  show: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.5, ease: easeOut } },
+  hidden: { opacity: 0, y: 6 },
+  show: { opacity: 1, y: 0, transition: change },
 }
 
 export default function Skills() {
@@ -41,17 +42,17 @@ export default function Skills() {
         }
 
   return (
-    <section id="skills" className="pt-16 pb-8 md:pt-24 md:pb-10">
+    <section id="skills" aria-labelledby="skills-title" className="section-y border-t border-rule">
       <div className="wrap">
-        <SectionHead index="03" label="SKILLS" title="My toolbox." />
+        <SectionHead id="skills-title" index="03" label="Skills" title="Skills, and where I used them" />
 
-        <Reveal className="grid gap-5 lg:grid-cols-[260px_1fr]">
+        <div className="rail-grid">
           <div
             role="tablist"
             aria-label="Skill categories"
             aria-orientation="vertical"
             onKeyDown={onKeyDown}
-            className="grid min-w-0 auto-cols-max grid-flow-col content-start gap-2 overflow-x-auto pb-1 lg:auto-cols-auto lg:grid-flow-row lg:overflow-visible"
+            className="-mx-(--space-gutter) flex gap-1 overflow-x-auto px-(--space-gutter) lg:mx-0 lg:grid lg:content-start lg:overflow-visible lg:border-l lg:border-rule lg:px-0 lg:pl-5"
           >
             {skills.map((c, i) => {
               const selected = i === cat
@@ -66,41 +67,34 @@ export default function Skills() {
                   aria-controls="skills-panel"
                   tabIndex={selected ? 0 : -1}
                   onClick={() => selectCat(i)}
-                  className={`relative flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-[14px] border px-4.5 py-4 text-left font-semibold whitespace-nowrap transition-[translate,border-color,color] duration-250 ease-snap ${
-                    selected
-                      ? 'z-10 border-transparent text-accent-ink lg:translate-x-2.5'
-                      : 'border-rule bg-surface text-ink hover:border-accent lg:hover:translate-x-1.5'
+                  className={`relative flex min-h-11 shrink-0 cursor-pointer items-baseline gap-3 px-3 py-2 text-left text-sm font-medium whitespace-nowrap transition-colors duration-(--dur-fast) lg:px-0 ${
+                    selected ? 'text-ink' : 'text-muted hover:text-ink'
                   }`}
                 >
-                  {/* The gradient slides from tab to tab */}
                   {selected && (
                     <motion.span
-                      layoutId="skill-tab"
-                      className="absolute inset-0 rounded-[14px] bg-grad"
-                      transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                      layoutId="skill-mark"
+                      aria-hidden="true"
+                      className="absolute inset-x-3 bottom-0 h-0.5 bg-accent lg:inset-x-auto lg:top-1/2 lg:bottom-auto lg:-left-5 lg:h-6 lg:w-[3px] lg:-translate-x-px lg:-translate-y-1/2"
+                      transition={spring}
                     />
                   )}
-                  <span className="relative">{c.name}</span>
-                  <span className={`relative font-mono text-xs font-medium ${selected ? 'text-accent-ink' : 'text-muted'}`}>
+                  <span className={`font-mono text-xs ${selected ? 'text-accent' : ''}`}>
                     {String(c.items.length).padStart(2, '0')}
                   </span>
+                  {c.name}
                 </button>
               )
             })}
           </div>
 
-          <div
-            id="skills-panel"
-            role="tabpanel"
-            aria-labelledby={`tab-${cat}`}
-            className="grid min-h-85 content-start gap-6 rounded-[20px] border border-rule bg-surface p-5 sm:p-7"
-          >
-            {/* Re-keyed by category so the chips stagger in again */}
+          <div id="skills-panel" role="tabpanel" aria-labelledby={`tab-${cat}`} className="grid content-start gap-8">
+            {/* Re-keyed by category so the chips settle in again */}
             <motion.div
               key={cat}
               role="group"
               aria-label={`${current.name} skills`}
-              className="flex flex-wrap gap-2.5"
+              className="flex flex-wrap gap-2"
               initial="hidden"
               animate="show"
               variants={chipList}
@@ -114,12 +108,10 @@ export default function Skills() {
                     aria-pressed={pressed}
                     onClick={() => setPicked(i)}
                     variants={chip}
-                    whileHover={{ y: -4, rotate: -1.5 }}
-                    whileTap={{ scale: 0.95 }}
-                    className={`cursor-pointer rounded-full border px-4.5 py-2.5 font-semibold transition-colors ${
-                      pressed
-                        ? 'border-accent bg-accent text-accent-ink shadow-[0_10px_24px_-10px_var(--accent)]'
-                        : 'border-rule bg-bg text-ink hover:border-accent'
+                    whileTap={{ scale: 0.97, transition: spring }}
+                    transition={exit}
+                    className={`min-h-11 cursor-pointer rounded-sm border px-4 font-medium transition-colors duration-(--dur-fast) ${
+                      pressed ? 'border-ink bg-ink text-bg' : 'border-control text-ink hover:border-ink'
                     }`}
                   >
                     {it.name}
@@ -128,25 +120,22 @@ export default function Skills() {
               })}
             </motion.div>
 
-            <div aria-live="polite" className="min-h-24 border-t border-dashed border-rule pt-5">
+            <div aria-live="polite" className="min-h-32 border-t border-rule pt-6">
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div
                   key={`${detail.tag}-${detail.title}`}
-                  initial={{ opacity: 0, y: 14 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.25, ease: easeOut }}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0, transition: change }}
+                  exit={{ opacity: 0, transition: exit }}
                 >
-                  <span className="font-mono text-label text-accent">{detail.tag}</span>
-                  <h3 className="mt-1.5 mb-2 font-display text-title-sm leading-[1.1] font-extrabold tracking-[-.03em]">
-                    {detail.title}
-                  </h3>
-                  <p className="max-w-[60ch] text-muted">{detail.text}</p>
+                  <p className="text-sm text-accent">{detail.tag}</p>
+                  <h3 className="mt-2 text-2xl leading-[1.1] tracking-[-.01em]">{detail.title}</h3>
+                  <p className="mt-2 max-w-[60ch] text-muted">{detail.text}</p>
                 </motion.div>
               </AnimatePresence>
             </div>
           </div>
-        </Reveal>
+        </div>
       </div>
     </section>
   )

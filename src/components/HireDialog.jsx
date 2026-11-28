@@ -1,51 +1,10 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { motion } from 'motion/react'
 import Button from './ui/Button.jsx'
-import { easeOut } from './ui/Reveal.jsx'
+import Icon from './ui/Icon.jsx'
+import { enter } from '../motion.js'
 import { profile } from '../data.js'
 import { LIMITS, TOPICS, fieldError } from '../contactRules.js'
-
-/* ---------- Small line icons (24px grid, current colour) ---------- */
-const svg = 'shrink-0 fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]'
-const Ico = ({ d, className = 'size-4' }) => (
-  <svg viewBox="0 0 24 24" aria-hidden="true" className={`${svg} ${className}`}>
-    {d}
-  </svg>
-)
-const icon = {
-  close: <path d="M6 6l12 12M18 6 6 18" />,
-  alert: (
-    <>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 7.5v5M12 16.2v.1" />
-    </>
-  ),
-  check: <path d="m5 12.5 4.5 4.5L19 7" />,
-  copy: (
-    <>
-      <rect x="9" y="9" width="12" height="12" rx="2" />
-      <path d="M5 15V5a2 2 0 0 1 2-2h8" />
-    </>
-  ),
-  mail: (
-    <>
-      <rect x="3" y="5" width="18" height="14" rx="2" />
-      <path d="m3 7 9 6 9-6" />
-    </>
-  ),
-  linkedin: (
-    <>
-      <rect x="3" y="3" width="18" height="18" rx="3" />
-      <path d="M8 11v5M8 8v.01M12 16v-5m0 2a2.5 2.5 0 0 1 5 0v3" />
-    </>
-  ),
-  resume: (
-    <>
-      <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
-      <path d="M14 3v5h5M9 13h6M9 17h4" />
-    </>
-  ),
-}
 
 const placeholders = {
   'Full-time role': 'The role, the team and what you’re building…',
@@ -77,7 +36,7 @@ function describeFailure(kind, retryAfter) {
 /* ---------- One labelled field with its error underneath ---------- */
 function Field({ id, label, error, hint, children }) {
   return (
-    <div className="grid content-start gap-1.5">
+    <div className="grid content-start gap-2">
       <label htmlFor={id} className="text-sm font-semibold">
         {label}
       </label>
@@ -85,8 +44,8 @@ function Field({ id, label, error, hint, children }) {
       {error || hint ? (
         <div className="flex min-h-5 items-start justify-between gap-3 text-sm">
           {error ? (
-            <p id={`${id}-error`} className="flex items-center gap-1.5 text-danger">
-              <Ico d={icon.alert} className="size-3.5" />
+            <p id={`${id}-error`} className="flex items-center gap-2 text-danger">
+              <Icon name="alert" className="size-3.5" />
               {error}
             </p>
           ) : (
@@ -100,8 +59,8 @@ function Field({ id, label, error, hint, children }) {
 }
 
 const inputCls = (bad) =>
-  `w-full rounded-xl border bg-bg px-3.5 py-2.5 text-md text-ink transition-colors placeholder:text-muted ${
-    bad ? 'border-danger' : 'border-rule hover:border-muted focus:border-accent'
+  `min-h-11 w-full rounded-sm border bg-bg px-3 py-2.5 text-base text-ink transition-colors placeholder:text-muted ${
+    bad ? 'border-danger' : 'border-control hover:border-ink focus:border-ink'
   }`
 
 /** Copy-to-clipboard for the email row: the icon becomes a check for a moment. */
@@ -125,11 +84,11 @@ function CopyEmail() {
       }}
       aria-label={done ? 'Email copied' : 'Copy email address'}
       title="Copy email address"
-      className={`grid size-8 shrink-0 cursor-pointer place-items-center rounded-lg border transition-colors ${
+      className={`grid size-11 shrink-0 cursor-pointer place-items-center rounded-sm border transition-colors ${
         done ? 'border-ok text-ok' : 'border-rule text-muted hover:border-accent hover:text-ink'
       }`}
     >
-      <Ico d={done ? icon.check : icon.copy} className="size-3.5" />
+      <Icon name={done ? 'check' : 'copy'} className="size-3.5" />
     </button>
   )
 }
@@ -223,17 +182,17 @@ export default function HireDialog({ open, onClose }) {
       onClose={onClose}
       // A click on the dimmed backdrop (the dialog element itself, outside the panel) closes it.
       onClick={(e) => e.target === ref.current && onClose()}
-      className="m-auto max-h-[calc(100dvh-32px)] w-[min(560px,calc(100vw-32px))] max-w-none overflow-y-auto rounded-[20px] border border-rule bg-surface p-0 text-ink shadow-[0_30px_80px_-20px_var(--stage-shadow)] backdrop:bg-[rgb(8_11_16/0.55)] backdrop:backdrop-blur-sm"
+      className="m-auto max-h-[calc(100dvh-32px)] w-[min(560px,calc(100vw-32px))] max-w-none overflow-y-auto rounded-(--radius) border border-rule bg-surface p-0 text-ink shadow-[0_30px_80px_-24px_color-mix(in_srgb,var(--ink)_35%,transparent)] backdrop:bg-(--scrim)"
     >
       {open ? (
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3, ease: easeOut }}
+          transition={enter}
         >
           {/* Who you're writing to */}
           <div className="flex items-center gap-3 border-b border-rule px-6 py-4 sm:px-8">
-            <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full bg-grad font-display text-sm font-extrabold text-accent-ink">
+            <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full bg-ink font-serif text-base text-bg">
               {profile.firstName[0]}
               {profile.lastName[0]}
             </span>
@@ -247,9 +206,9 @@ export default function HireDialog({ open, onClose }) {
               type="button"
               aria-label="Close"
               onClick={onClose}
-              className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full border border-rule text-muted transition-colors hover:border-accent hover:text-ink"
+              className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-sm text-muted transition-colors hover:text-ink"
             >
-              <Ico d={icon.close} />
+              <Icon name="close" />
             </button>
           </div>
 
@@ -257,9 +216,9 @@ export default function HireDialog({ open, onClose }) {
             /* ---------- Sent ---------- */
             <div className="px-6 py-8 text-center sm:px-8">
               <span aria-hidden="true" className="mx-auto grid size-12 place-items-center rounded-full bg-ok/12 text-ok">
-                <Ico d={icon.check} className="size-6" />
+                <Icon name="check" className="size-6" />
               </span>
-              <h2 id={`${id}-title`} className="mt-4 font-display text-title-sm leading-[1.1] font-extrabold tracking-[-.03em]">
+              <h2 id={`${id}-title`} className="mt-4 text-2xl leading-[1.1] tracking-[-.01em]">
                 Message sent
               </h2>
               <p role="status" className="mx-auto mt-2 max-w-[40ch] text-muted">
@@ -267,11 +226,10 @@ export default function HireDialog({ open, onClose }) {
                 <span className="font-semibold text-ink">{sentTo?.email}</span>.
               </p>
               <div className="mt-6 flex flex-wrap justify-center gap-3">
-                <Button still onClick={onClose}>
+                <Button onClick={onClose}>
                   Done
                 </Button>
                 <Button
-                  still
                   variant="quiet"
                   onClick={() => {
                     setValues(empty)
@@ -295,10 +253,10 @@ export default function HireDialog({ open, onClose }) {
               className="grid gap-5 px-6 pt-6 pb-6 sm:px-8"
             >
               <div>
-                <h2 id={`${id}-title`} className="font-display text-title-sm leading-[1.1] font-extrabold tracking-[-.03em]">
+                <h2 id={`${id}-title`} className="text-2xl leading-[1.1] tracking-[-.01em]">
                   Let’s work together
                 </h2>
-                <p className="mt-1.5 text-sm text-muted">
+                <p className="mt-2 text-sm text-muted">
                   Tell me about the role or the project. It goes straight to my inbox, and I’ll reply by email.
                 </p>
               </div>
@@ -311,8 +269,8 @@ export default function HireDialog({ open, onClose }) {
                     return (
                       <label
                         key={t}
-                        className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent ${
-                          on ? 'border-accent bg-accent/10 text-accent' : 'border-rule text-muted hover:border-muted hover:text-ink'
+                        className={`inline-flex min-h-11 cursor-pointer items-center rounded-sm border px-4 text-sm font-semibold transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink ${
+                          on ? 'border-ink bg-ink text-bg' : 'border-control text-muted hover:border-ink hover:text-ink'
                         }`}
                       >
                         <input
@@ -398,18 +356,18 @@ export default function HireDialog({ open, onClose }) {
               {status === 'failed' && failure ? (
                 <div role="alert" className="flex gap-3 rounded-xl border border-danger/30 bg-danger-bg p-4">
                   <span className="mt-0.5 text-danger">
-                    <Ico d={icon.alert} className="size-5" />
+                    <Icon name="alert" className="size-5" />
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="font-semibold text-danger">{failure.title}</p>
                     <p className="mt-1 text-sm text-ink/80">{failure.body}</p>
                     <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-semibold">
                       {!failure.noRetry ? (
-                        <button type="submit" className="cursor-pointer text-danger underline underline-offset-4 hover:no-underline">
+                        <button type="submit" className="min-h-11 cursor-pointer text-danger underline underline-offset-4 hover:no-underline">
                           Try again
                         </button>
                       ) : null}
-                      <a href={`mailto:${profile.email}`} className="text-ink underline underline-offset-4 hover:no-underline">
+                      <a href={`mailto:${profile.email}`} className="inline-flex min-h-11 items-center text-ink underline underline-offset-4 hover:no-underline">
                         Email me instead
                       </a>
                     </div>
@@ -419,7 +377,6 @@ export default function HireDialog({ open, onClose }) {
 
               <Button
                 type="submit"
-                still
                 arrow={!busy}
                 disabled={busy}
                 aria-busy={busy}
@@ -442,8 +399,8 @@ export default function HireDialog({ open, onClose }) {
             <div className="flex flex-wrap items-center gap-x-4 gap-y-3 border-t border-rule bg-bg/60 px-6 py-4 text-sm sm:px-8">
               <span className="text-muted">Prefer email?</span>
               <span className="flex min-w-0 items-center gap-2">
-                <Ico d={icon.mail} className="size-4 text-muted" />
-                <a href={`mailto:${profile.email}`} className="truncate font-semibold hover:text-accent">
+                <Icon name="mail" className="size-4 text-muted" />
+                <a href={`mailto:${profile.email}`} className="block min-w-0 truncate py-3 leading-5 font-semibold hover:text-accent">
                   {profile.email}
                 </a>
                 <CopyEmail />
@@ -454,18 +411,18 @@ export default function HireDialog({ open, onClose }) {
                   href={profile.linkedin}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-2 font-semibold hover:text-accent"
+                  className="flex min-h-11 items-center gap-2 font-semibold hover:text-accent"
                 >
-                  <Ico d={icon.linkedin} className="size-4 text-muted" />
+                  <Icon name="linkedin" className="size-4 text-muted" />
                   LinkedIn
                 </a>
                 <a
                   href={profile.resume}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-2 font-semibold hover:text-accent"
+                  className="flex min-h-11 items-center gap-2 font-semibold hover:text-accent"
                 >
-                  <Ico d={icon.resume} className="size-4 text-muted" />
+                  <Icon name="file" className="size-4 text-muted" />
                   Resume
                 </a>
               </span>

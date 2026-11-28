@@ -14,49 +14,60 @@ npm run preview   # serve the production build
 ## Where things live
 
 ```
+design-system/paramjeet-dev/
+  MASTER.md               the design direction ("Proof"): palette, type, layout, motion, what to avoid
+  tokens.css              every raw value: colours (light, dark, inverse), type scale, space, radius, motion
+  tokens.json             the same tokens in W3C design-token format, for design tools
 src/
-  data.js                 all page copy: profile, jobs, projects, skills (edit text here)
-  index.css               theme tokens, light/dark colours, CSS keyframes, small utilities
-  hooks/index.js          useFinePointer, useTypewriter, useActiveSection, toggleTheme
+  data.js                 all page copy: profile, stats, jobs, projects, skills (edit text here)
+  index.css               maps the tokens onto Tailwind utilities, plus layout utilities
+  motion.js               shared variants, springs and transitions, read from the motion tokens
+  hooks/index.js          useActiveSection, toggleTheme
   components/
-    Nav.jsx               sticky nav, gliding active pill, theme toggle
-    Hero.jsx              letter reveal, typewriter, spotlight, parallax cards, marquee
-    Impact.jsx            count-up stat tiles
-    Experience.jsx        scroll-linked timeline fill
-    Projects.jsx          3D tilt cards + three interactive demos
-    Skills.jsx            tabbed toolbox with sliding highlight and staggered chips
+    Nav.jsx               sticky nav, sliding active mark, theme toggle
+    Hero.jsx              name, intro, measured-results ledger, stack line
+    Experience.jsx        one ledger row per job
+    Projects.jsx          sticky project index with reading progress, entries, four interactive demos
+    Skills.jsx            skill categories as tabs, with where each skill was used
     Education.jsx
-    Contact.jsx           copy-to-clipboard buttons, animated underline
-    ui/                   Button (magnetic), Reveal, CountUp, SectionHead, Rich
+    Contact.jsx           inverse band, copy-to-clipboard buttons, animated underline
+    HireDialog.jsx        the Hire me form
+    ui/                   Button, Icon (the one icon set), SectionHead, Rich
 ```
 
-## How the animation is split
+## Motion
 
-| Kind | Tool | Examples |
+Motion guides the eye to three places and stays out of the way elsewhere. Every timing comes from
+`src/motion.js`, which reads `--dur-*`, `--ease-*`, `--spring-*`, `--stagger` and `--reveal-y`
+from `tokens.css`, so CSS transitions and Motion animations share one set of numbers. Only
+transform and opacity are animated, so nothing shifts the layout.
+
+| Where | What | Tool |
 |---|---|---|
-| Endless loops | Tailwind keyframes in `index.css` (`animate-drift`, `animate-marquee`, ...) | blobs, marquee, live dot, caret |
-| Entrance / on scroll | Motion `initial` / `whileInView` | `Reveal`, hero letters, steps demo |
-| Follows the pointer | Motion `useMotionValue` + `useSpring` (no React re-renders) | magnetic buttons, tilt, spotlight, parallax |
-| Linked to scroll | Motion `useScroll` | top progress bar, timeline fill |
-| Shared highlight | Motion `layoutId` | nav pill, skill tab |
-| Enter / exit swaps | Motion `AnimatePresence` | skill detail, copy → tick icon |
+| Hero, on load | name rises out of a mask line by line, then the intro; the results ledger follows. Under 1s, once | variants + `staggerChildren` |
+| Project index (signature) | a rail fills as you read the projects; an accent mark slides to the current one | `useScroll` + `useTransform`, `layoutId` |
+| Project entries | rise and fade in once, at 30% visible | `whileInView`, `viewport={{ once: true, amount: 0.3 }}` |
+| Buttons and links | lift on hover and keyboard focus, settle on press; arrows nudge | `whileHover` / `whileFocus` / `whileTap`, spring 300/25, faster exit |
+| Small feedback | nav and skill marks slide, chips settle, copy turns to a tick, rule JSON flashes | `layoutId`, `AnimatePresence` |
 
-Accessibility: `<MotionConfig reducedMotion="user">` plus a `prefers-reduced-motion` block in
-`index.css` turn motion off for people who ask for that. Pointer effects are also skipped
-on touch screens (`useFinePointer`).
+Reduced motion: `<MotionConfig reducedMotion="user">` skips transforms (fades remain), the project
+rail's progress fill is replaced by a plain rule (`useReducedMotion`), and a
+`prefers-reduced-motion` block in `index.css` turns off CSS transitions.
 
-## Responsive text
+## Type and spacing
 
-All font sizes come from a fluid scale in `index.css` (`--text-h1`, `--text-h2`, `--text-title`,
-`--text-base`, `--text-label`, ...). Each one grows smoothly from a 360px phone to a 1536px
-screen, then stops, so use `text-h1`, `text-base`, `text-label` etc. instead of fixed pixel
-sizes. To make something bigger or smaller everywhere, change its min/max in that one list.
+Three families: Newsreader (serif) for headings and big numbers, Instrument Sans for everything you
+read, IBM Plex Mono only for data (dates, tags, figures in demos). Sizes come from one fluid scale in
+`tokens.css` (`text-xs` to `text-4xl`, plus `text-display` for the name). Each grows from a 360px
+phone to a 1440px screen, then stops; nothing is smaller than 12px. Sections share one rhythm
+(`section-y`) and one grid (`rail-grid`: a 220px label column, then the content).
 
 ## Theming
 
-Colours are CSS variables in `index.css` (`--bg`, `--ink`, `--accent`, ...), exposed to
-Tailwind as `bg-bg`, `text-ink`, `text-accent`, etc. Dark mode follows the OS, and the nav
-toggle overrides it (saved in `localStorage`).
+Colours are CSS variables in `tokens.css` (`--bg`, `--ink`, `--muted`, `--accent`, ...), exposed to
+Tailwind as `bg-bg`, `text-ink`, `text-accent`, etc. Dark mode follows the OS, and the nav toggle
+overrides it (saved in `localStorage`). The `inverse` utility (the contact band) remaps the same
+variables, so `text-muted` or `border-rule` inside it just work.
 
 ## Hire me form (email)
 

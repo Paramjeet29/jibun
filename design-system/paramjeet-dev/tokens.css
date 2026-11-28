@@ -1,0 +1,114 @@
+/* ==========================================================================
+   paramjeet.dev design tokens: "Proof"
+   The one source for colour, type, space, radius and motion. index.css maps
+   these onto Tailwind utilities, and src/motion.js reads the motion tokens at
+   runtime, so CSS transitions and Motion animations share the same numbers.
+   See MASTER.md in this folder for the reasoning behind them.
+   ========================================================================== */
+
+:root {
+  /* ---- Colour, light (default) ---- */
+  --bg: #f3f2ee; /* paper */
+  --surface: #fbfaf7; /* panels: demos, dialog */
+  --ink: #161512; /* text, primary buttons */
+  --muted: #5c5850; /* secondary text, 6.3:1 on paper */
+  --rule: #d9d6ce; /* hairlines and dividers (decorative) */
+  --control: #8f8a80; /* borders of inputs and buttons, 3:1 on paper */
+  --accent: #c2311a; /* proof red: marks, highlights, active state, 5.0:1 on paper */
+  --accent-ink: #fbfaf7; /* text on an accent fill */
+  --ok: #1f6b3a;
+  --danger: #a3201a;
+  --danger-bg: #f7e1dc;
+  --scrim: rgb(22 21 18 / 0.55); /* behind the Hire me dialog */
+
+  /* The contact band at the bottom reverses the page. */
+  --inverse-bg: #161512;
+  --inverse-ink: #edeae3;
+  --inverse-muted: #a39e93;
+  --inverse-rule: #34322c;
+  --inverse-accent: #ff6b4a;
+
+  /* ---- Type ---- */
+  --type-serif: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --type-sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --type-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* A real scale: each step grows linearly from a 360px to a 1440px wide screen,
+     then stops. rem-based, so browser zoom and font settings still apply.
+     Nothing on the page is smaller than 12px. */
+  --fs-xs: clamp(0.75rem, calc(0.75rem + 1 * (100vw - 22.5rem) / 1080), 0.8125rem); /* 12→13  tags, meta */
+  --fs-sm: clamp(0.875rem, calc(0.875rem + 1 * (100vw - 22.5rem) / 1080), 0.9375rem); /* 14→15  captions, nav */
+  --fs-base: clamp(1rem, calc(1rem + 2 * (100vw - 22.5rem) / 1080), 1.125rem); /* 16→18  body, inputs */
+  --fs-lg: clamp(1.125rem, calc(1.125rem + 3 * (100vw - 22.5rem) / 1080), 1.3125rem); /* 18→21  lede */
+  --fs-xl: clamp(1.3125rem, calc(1.3125rem + 5 * (100vw - 22.5rem) / 1080), 1.625rem); /* 21→26  deck, small titles */
+  --fs-2xl: clamp(1.625rem, calc(1.625rem + 8 * (100vw - 22.5rem) / 1080), 2.125rem); /* 26→34  job and project names */
+  --fs-3xl: clamp(2rem, calc(2rem + 20 * (100vw - 22.5rem) / 1080), 3.25rem); /* 32→52  metrics, ledger numbers */
+  --fs-4xl: clamp(2.5rem, calc(2.5rem + 36 * (100vw - 22.5rem) / 1080), 4.75rem); /* 40→76  section titles, contact */
+  --fs-display: clamp(3.75rem, calc(3.75rem + 96 * (100vw - 22.5rem) / 1080), 9.75rem); /* 60→156  hero name */
+
+  /* ---- Space (density 3: spacious) ---- */
+  --space-section: clamp(4.5rem, calc(4.5rem + 56 * (100vw - 22.5rem) / 1080), 8rem); /* 72→128 between sections */
+  --space-gutter: clamp(1rem, calc(1rem + 16 * (100vw - 22.5rem) / 1080), 2rem); /* 16→32 page edge */
+  --rail: 13.75rem; /* 220px label column on wide screens */
+
+  /* ---- Radius: editorial, so small ---- */
+  --radius-sm: 6px;
+  --radius: 10px;
+
+  /* ---- Motion ---- */
+  --dur-fast: 140ms; /* hover out, exits, colour changes */
+  --dur-base: 240ms; /* small state changes */
+  --dur-slow: 520ms; /* entrances and reveals */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --spring-stiffness: 300;
+  --spring-damping: 25;
+  --stagger: 70ms; /* hero lines */
+  --reveal-y: 16px; /* how far a reveal rises */
+}
+
+/* ---- Colour, dark: by OS setting unless the toggle chose light ---- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #131210;
+    --surface: #1c1b18;
+    --ink: #edeae3;
+    --muted: #a39e93;
+    --rule: #2e2c27;
+    --control: #6b675e;
+    --accent: #ff6b4a;
+    --accent-ink: #131210;
+    --ok: #6ccb8c;
+    --danger: #ff8a80;
+    --danger-bg: #3a1714;
+    --scrim: rgb(0 0 0 / 0.6);
+    --inverse-bg: #0b0a09;
+    --inverse-ink: #edeae3;
+    --inverse-muted: #a39e93;
+    --inverse-rule: #2e2c27;
+    --inverse-accent: #ff6b4a;
+    color-scheme: dark;
+  }
+}
+
+/* ---- Colour, dark: chosen with the toggle ---- */
+:root[data-theme="dark"] {
+  --bg: #131210;
+  --surface: #1c1b18;
+  --ink: #edeae3;
+  --muted: #a39e93;
+  --rule: #2e2c27;
+  --control: #6b675e;
+  --accent: #ff6b4a;
+  --accent-ink: #131210;
+  --ok: #6ccb8c;
+  --danger: #ff8a80;
+  --danger-bg: #3a1714;
+  --scrim: rgb(0 0 0 / 0.6);
+  --inverse-bg: #0b0a09;
+  --inverse-ink: #edeae3;
+  --inverse-muted: #a39e93;
+  --inverse-rule: #2e2c27;
+  --inverse-accent: #ff6b4a;
+  color-scheme: dark;
+}
